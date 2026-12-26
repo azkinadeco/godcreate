@@ -18,6 +18,6 @@ async function boot(){const store=new Store(),stage=new Stage($('#view'));if(tes
  $('#view').addEventListener('pointerleave',()=>ch.look.set(0,0))
  let last=performance.now();const loop=n=>{const dt=Math.min(.05,(n-last)/1000);last=n;flush();ch.update(dt);stage.render(dt)}
  if(!test)stage.r.setAnimationLoop(loop)
- window.__game={store,ch,stage,ui,async snap(patch={},cam='body',expr={},yaw){store.s=sanitize({...store.s,...patch});await ch.apply(store.s);await Promise.all(pending);ch.setExpression(expr);ch.blinkAt=1e9;ch.update(0);stage.focus(cam,ch,true);if(yaw!==undefined){const t=stage.ctl.target,p=stage.cam.position,d=p.distanceTo(t);p.set(t.x+Math.sin(yaw)*d,t.y,t.z+Math.cos(yaw)*d)}stage.render(0);return stage.r.info.render.triangles}}
+ window.__game={store,ch,stage,ui,async snap(patch={},cam='body',expr={},yaw){store.s=sanitize({...store.s,...patch});await ch.apply(store.s);await Promise.all(pending);ch.setExpression(expr);ch.blinkAt=1e9;ch.update(0);stage.focus(cam,ch,true);if(yaw!==undefined){const t=stage.ctl.target,p=stage.cam.position,d=p.distanceTo(t);p.set(t.x+Math.sin(yaw)*d,t.y,t.z+Math.cos(yaw)*d)}stage.render(0);let geo=0;stage.scene.traverseVisible(o=>{if(o.isMesh)geo+=(o.geometry.index?.count??o.geometry.attributes.position.count)/3});return geo}}
  $('#load').remove();document.body.dataset.ready='1'}
 boot().catch(e=>{console.error(e);$('#load').textContent='Gagal memuat: '+e.message})

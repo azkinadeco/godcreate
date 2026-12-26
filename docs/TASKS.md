@@ -8,6 +8,7 @@ Format laporan: tulis di bawah tugas: apa yang diubah, hasil tes, nilai checklis
 - [x] UI, undo, acak, simpan otomatis, ekspor/impor JSON, foto PNG
 
 ## Antrian
+- [ ] **T0 Sisa perbaikan besar (sebagian besar selesai 27 Des 2026).** Kerjakan daftar "Belum beres" sebelum T4: `docs/LANJUTAN.md`.
 - [x] **T1 Rapikan rambut.** Poni dan tepi helai masih kasar, rambut Seori berbintik di poni, Sigma menutup satu mata. Perbaiki di `makeHair()` (materials.js) dan LIMIT decimate di `assemble.py`. Jangan mengganti mesh. Selesai bila: tepi halus di kamera wajah untuk 9 rambut.
   - Diubah: `src/core/materials.js` (`makeHair()` pakai `transparent:true, depthWrite:true, alphaTest:.14`, `smoothstep(.12,.60,diffuseColor.a)`, `rim:.42`), `tools/blender/assemble.py` (`LIMIT=25000`, `delimit={'UV'}`, geser helai depan mata kiri pada `sigma`).
   - Hasil tes: `node tests/smoke.mjs wajahbaru`, `item`, `ui` LULUS (`nan 0`, tri 63k–98k); dicek di `_sheet.jpg`, `item_cepol.jpg`, `ui_desktop.jpg`.

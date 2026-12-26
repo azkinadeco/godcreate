@@ -34,4 +34,19 @@ def hair():
             r.putalpha(al); r.save(f'public/assets/tex/hair_{i}_{q}.webp',quality=88,method=4,exact=True); print('RAMBUT',i,q,'lum',J[i][-1],'alpha',w.mean().round(2))
     json.dump(J,open('public/assets/hair.json','w'))
 hair()
-list(ThreadPoolExecutor(3).map(one,sorted(glob.glob('work/tex/*.bin')+glob.glob('work/tex/outfit_*.png'))))
+def fit():
+    import json,numpy as np
+    def f1(x):
+        n,e=x
+        for ch in('color','normal'):
+            if ch not in e: continue
+            im=Image.open('work/fittex/'+e[ch]); al=im.convert('RGBA').split()[3] if im.mode in('RGBA','LA','P') else None; im=im.convert('RGB').resize((1024,1024),Image.LANCZOS)
+            if ch=='color' and 'alpha' in e: al=Image.open('work/fittex/'+e['alpha']).convert('L')
+            if ch=='color' and al is not None and np.asarray(al).min()<250 and 'alpha' in e: im.putalpha(al.resize((1024,1024)))
+            if ch=='normal':
+                a=np.asarray(im,float).copy()
+                if a[:,:,2].mean()<100: x_=a[:,:,0]/127.5-1; y_=a[:,:,1]/127.5-1; a[:,:,2]=np.clip((np.sqrt(np.maximum(0,1-x_*x_-y_*y_))*.5+.5)*255,0,255); im=Image.fromarray(a.astype('uint8'))
+            im.save(f'public/assets/tex/{n}__{ch}.webp',quality=88,method=3,exact=True)
+    list(ThreadPoolExecutor(3).map(f1,json.load(open('work/fit_tex.json')).items()))
+fit()
+list(ThreadPoolExecutor(3).map(one,sorted(glob.glob('work/tex/*.bin'))))
