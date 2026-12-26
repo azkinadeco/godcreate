@@ -1,0 +1,8 @@
+#!/bin/bash
+# Bangun ulang aset. "--source" = ulangi juga pembacaan aset asli (lama).
+set -e; cd "$(dirname "$0")/.."; B="/Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --disable-autoexec -P"
+run(){ local out; out=$($B "$@" 2>&1) || { echo "$out"|tail -20; exit 1; }; echo "$out"|grep -E 'Traceback' -A12 && exit 1; echo "$out"|grep -E 'EXTRACT|ASSEMBLED|UNDER'; }
+if [ "$1" = "--source" ]; then for x in grace wild diana; do run tools/blender/extract_source.py -- $x; done; fi
+python3 tools/build_morphs.py; python3 tools/wrap_faces.py; python3 tools/wrap_outfits.py; run tools/blender/assemble.py
+python3 -W ignore tools/pack_textures.py; python3 -W ignore tools/make_skin.py
+rm -f public/assets/tex/wild__Std_Skin_{Head,Body,Arm,Leg}__color.webp public/assets/tex/wild__Std_Nails__color.webp public/assets/tex/grace__Std_*.webp; echo SELESAI

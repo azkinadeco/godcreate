@@ -1,0 +1,1 @@
+{"name":"god-create","private":true,"version":"0.1.0","type":"module","scripts":{"dev":"vite --host","build":"vite build","preview":"vite preview --port 4179","test":"node tests/smoke.mjs"},"dependencies":{"three":"^0.170.0"},"devDependencies":{"vite":"^5.4.11","playwright":"1.49.1"}}
