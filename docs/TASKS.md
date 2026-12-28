@@ -8,6 +8,7 @@ Format laporan: tulis di bawah tugas: apa yang diubah, hasil tes, nilai checklis
 - [x] UI, undo, acak, simpan otomatis, ekspor/impor JSON, foto PNG
 
 ## Antrian
+- [x] **T0b Kamera bebas, ekspor GLB/.blend, 10 ras, outfit/topi/stoking/sayap, lapisan baju, suara Jepang + Indonesia (28 Des 2026).** Peta dan sisa: `docs/LANJUTAN.md`.
 - [ ] **T0 Sisa perbaikan besar (sebagian besar selesai 27 Des 2026).** Kerjakan daftar "Belum beres" sebelum T4: `docs/LANJUTAN.md`.
 - [x] **T1 Rapikan rambut.** Poni dan tepi helai masih kasar, rambut Seori berbintik di poni, Sigma menutup satu mata. Perbaiki di `makeHair()` (materials.js) dan LIMIT decimate di `assemble.py`. Jangan mengganti mesh. Selesai bila: tepi halus di kamera wajah untuk 9 rambut.
   - Diubah: `src/core/materials.js` (`makeHair()` pakai `transparent:true, depthWrite:true, alphaTest:.14`, `smoothstep(.12,.60,diffuseColor.a)`, `rim:.42`), `tools/blender/assemble.py` (`LIMIT=25000`, `delimit={'UV'}`, geser helai depan mata kiri pada `sigma`).

@@ -129,7 +129,7 @@ for k in [k for k in Z.files if k.startswith('hair|')]:
 # ---------- outfit hasil tools/fit_outfits.py (jangan kembali ke cara nearest-point: mesh robek)
 ZO=np.load(P+'work/outfits_fit.npz'); OM=json.load(open(P+'work/outfits_fit.json')); FIT={}; FMETA={}
 for it,mt in OM['items'].items():
-    objs=[]; tot=sum(len(ZO[p['name']+'|tri']) for p in mt['parts']); lim=27000 if it.startswith('set_') else 11000
+    objs=[]; tot=sum(len(ZO[p['name']+'|tri']) for p in mt['parts']); lim=16000 if it in('set_button','set_puff','set_cycling','set_elegan','set_uniform') else 27000 if it.startswith('set_') else 5000 if it[:4] in('legs','hat_','acc_') else 9000
     for p in mt['parts']:
         n=p['name']; nm=n.replace('-','_'); t=ZO[n+'|tri']; mi_=ZO[n+'|mi']; me=bpy.data.meshes.new(nm); me.from_pydata(ZO[n+'|co'].tolist(),[],t.tolist())
         uv=me.uv_layers.new(name='UV'); uv.data.foreach_set('uv',ZO[n+'|uv'].reshape(-1,2).ravel())
@@ -146,7 +146,7 @@ for it,mt in OM['items'].items():
     exp('item_'+it,objs); FMETA[it]=dict(foot=mt['foot']); print('OUTFIT',it,sum(len(o.data.polygons) for o in objs))
 json.dump(FIT,open(P+'work/fit_tex.json','w'))
 # ---------- morphs.bin (sparse, int16)
-buf=bytearray(); J={'fit':{k:list(v) for k,v in FIT.items()},'fitMeta':FMETA,'keys':{},'follow':{},'items':ITEMS,'materials':{k.replace(':','_'):v for k,v in used.items()}}
+buf=bytearray(); J={'fit':{k:{c:'fit_'+v[c][:-4] for c in('color','normal') if c in v}|{'alpha':'alpha' in v or bool(v.get('alpha_in_color')),'rgb':v.get('rgb',[.8,.8,.8])} for k,v in FIT.items()},'fitMeta':FMETA,'keys':{},'follow':{},'items':ITEMS,'materials':{k.replace(':','_'):v for k,v in used.items()}}
 def put(a):
     while len(buf)%4: buf.append(0)
     o=len(buf); buf.extend(a.tobytes()); return o

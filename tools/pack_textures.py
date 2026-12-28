@@ -34,19 +34,31 @@ def hair():
             r.putalpha(al); r.save(f'public/assets/tex/hair_{i}_{q}.webp',quality=88,method=4,exact=True); print('RAMBUT',i,q,'lum',J[i][-1],'alpha',w.mean().round(2))
     json.dump(J,open('public/assets/hair.json','w'))
 hair()
-def fit():
+def fit():  # satu file per tekstur sumber (dipakai bersama set & potongan); alpha yang ternyata penuh dihapus dari morphs.json
     import json,numpy as np
-    def f1(x):
-        n,e=x
+    S={}; F=json.load(open('work/fit_tex.json'))
+    for e in F.values():
         for ch in('color','normal'):
-            if ch not in e: continue
-            im=Image.open('work/fittex/'+e[ch]); al=im.convert('RGBA').split()[3] if im.mode in('RGBA','LA','P') else None; im=im.convert('RGB').resize((1024,1024),Image.LANCZOS)
-            if ch=='color' and 'alpha' in e: al=Image.open('work/fittex/'+e['alpha']).convert('L')
-            if ch=='color' and al is not None and np.asarray(al).min()<250 and 'alpha' in e: im.putalpha(al.resize((1024,1024)))
-            if ch=='normal':
-                a=np.asarray(im,float).copy()
-                if a[:,:,2].mean()<100: x_=a[:,:,0]/127.5-1; y_=a[:,:,1]/127.5-1; a[:,:,2]=np.clip((np.sqrt(np.maximum(0,1-x_*x_-y_*y_))*.5+.5)*255,0,255); im=Image.fromarray(a.astype('uint8'))
-            im.save(f'public/assets/tex/{n}__{ch}.webp',quality=88,method=3,exact=True)
-    list(ThreadPoolExecutor(3).map(f1,json.load(open('work/fit_tex.json')).items()))
+            if ch in e: S[(e[ch],ch)]=e
+    bolong={}
+    def f1(x):
+        (src,ch),e=x; im=Image.open('work/fittex/'+src); al=None
+        if ch=='color':
+            if 'alpha' in e: al=Image.open('work/fittex/'+e['alpha']); al=al.split()[-1] if al.mode in('RGBA','LA') and np.asarray(al.split()[-1]).min()<250 else al.convert('L')
+            elif e.get('alpha_in_color') and im.mode in('RGBA','LA','P'): al=im.convert('RGBA').split()[3]
+        im=im.convert('RGB').resize((1024,1024),Image.LANCZOS)
+        if ch=='color':
+            z=al is not None and .02<(np.asarray(al)<100).mean()<.97; bolong[src]=z
+            if z: im.putalpha(al.resize((1024,1024)))
+        else:
+            a=np.asarray(im,float).copy()
+            if e.get('dx'): a[:,:,1]=255-a[:,:,1]
+            if a[:,:,2].mean()<100: x_=a[:,:,0]/127.5-1; y_=a[:,:,1]/127.5-1; a[:,:,2]=np.clip((np.sqrt(np.maximum(0,1-x_*x_-y_*y_))*.5+.5)*255,0,255); im=Image.fromarray(a.astype('uint8'))
+        im.save('public/assets/tex/fit_'+src[:-4]+'.webp',quality=86,method=3,exact=True)
+    list(ThreadPoolExecutor(3).map(f1,S.items())); p='public/assets/morphs.json'; J=json.load(open(p))
+    for k,v in J['fit'].items():
+        if k.startswith('skirt_bolero'): v['alpha']=False
+        if v['alpha']: v['alpha']=bool(bolong.get(v.get('color','')[4:]+'.bin'))
+    json.dump(J,open(p,'w'))
 fit()
 list(ThreadPoolExecutor(3).map(one,sorted(glob.glob('work/tex/*.bin'))))

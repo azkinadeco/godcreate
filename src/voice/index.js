@@ -1,12 +1,6 @@
 // Mesin suara karakter berbasis WebAudio + AudioWorklet (pitch tanpa ubah tempo) + analisis amplitudo bibir
-export const VOICE_LINES = {
-  gadis:     ['Halo, senang bertemu denganmu.', 'Gaya ini terasa nyaman sekali.', 'Aku siap kapan saja kamu siap.'],
-  manis:     ['Hai! Wah, tampilan baruku lucu ya!', 'Aku suka sekali warna yang ini!', 'Ayo kita coba gaya lainnya lagi!'],
-  tenang:    ['Selamat datang. Ada yang bisa kubantu?', 'Pilihan yang elegan dan rapi.', 'Tenang saja, semuanya terkendali.'],
-  ceria:     ['Hei, lihat ke sini sebentar!', 'Keren banget, aku jadi makin percaya diri!', 'Yuk, lanjutkan petualangan kita!'],
-  tegas:     ['Siap menerima perintah berikutnya.', 'Perlengkapan sudah terpasang dengan sempurna.', 'Jangan ragu, kita bergerak sekarang.'],
-  misterius: ['Hmm... pilihan yang cukup menarik.', 'Bayangan selalu menyembunyikan rahasia.', 'Ikuti saja langkahku perlahan.'],
-}
+import {VOICES} from './lines.js'
+export const subtitle=(v,lang,i)=>(lang==='ja'?VOICES[v]?.ja:VOICES[v]?.lines)?.[i-1]||''
 
 export class VoiceEngine {
   constructor() {
@@ -40,11 +34,11 @@ export class VoiceEngine {
     return this.ctx;
   }
 
-  async loadClip(voiceId, lineIdx) {
-    const key = `${voiceId}_${lineIdx}`;
+  async loadClip(voiceId, lineIdx, lang) {
+    const key = `${lang}_${voiceId}_${lineIdx}`;
     if (this.cache.has(key)) return this.cache.get(key);
     const ctx = await this.ensureCtx();
-    const res = await fetch(`assets/voice/${key}.mp3`);
+    const res = await fetch(`assets/voice/${key}.wav`);
     if (!res.ok) throw new Error(`Audio hilang: ${key}`);
     const buf = await ctx.decodeAudioData(await res.arrayBuffer());
     this.cache.set(key, buf);
@@ -62,9 +56,9 @@ export class VoiceEngine {
     this.env = 0;
   }
 
-  async play(voiceId, lineIdx = 1, { pitch = 0, speed = 1 } = {}) {
+  async play(voiceId, lineIdx = 1, { pitch = 0, speed = 1, lang = 'id' } = {}) {
     this.stop();
-    const buf = await this.loadClip(voiceId, lineIdx);
+    const buf = await this.loadClip(voiceId, lineIdx, lang);
     const ctx = await this.ensureCtx();
     const src = ctx.createBufferSource();
     src.buffer = buf;
