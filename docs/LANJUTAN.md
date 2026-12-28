@@ -5,7 +5,7 @@ Jangan dihapus: `backup/20261227-030901-sebelum-claude`. Sumber di `/Users/apple
 - **Kamera** (`src/stage.js`): putar bebas atas/bawah, cubit/scroll zoom .16-14 m ke arah kursor, geser dua jari atau klik kanan, klik dua kali = dekati titik itu. Tombol di `#cam` dibuat di `src/ui/panel.js`.
 - **Simpan** (`src/export.js`): GLB T-pose / pose sekarang (bentuk tubuh dan warna dipanggang). `.blend` lewat `POST /__blend` di `vite.config.js` + `tools/blender/glb_ke_blend.py`, hanya jalan saat `npm run dev` di Mac ini.
 - **Ras** (`src/core/races.js`): 10 ras. `look` = nilai kontrol, `morph` = di luar jangkauan slider, `bone` = proporsi. Efek hantu = `uGaib`, mata menyala = `uGl` di `materials.js`.
-- **Outfit**: `tools/ekstrak_outfit.sh` (baca sumber) -> `tools/fit_outfits.py` (sendi di `J`/`P2`, daftar item di `GAR`, benda kaku di `RIGID`) -> `assemble.py` -> `pack_textures.py`.
+- **Outfit**: `tools/ekstrak_outfit.sh` (baca sumber) -> `tools/fit_outfits.py` (sendi di `J`/`P2`, daftar item di `GAR`, benda kaku di `RIGID`) -> `tools/rapat_outfit.py` (rapatkan ke badan) -> `assemble.py` -> `pack_textures.py`.
 - **Lapisan baju** (`character.js`: `heights`, `layers`, `RANK`): baju dalam dirapatkan ke bawah baju luar, bagian tertutup dipotong. Kalau ada baju saling menembus, periksa urutan `RANK`/`LONGGAR` dulu.
 - **Suara** (`src/voice/lines.js`, `tools/build_voice.mjs`): 9 karakter x 3 kalimat x 2 bahasa. Jepang = VOICEVOX (aplikasinya harus terbuka), Indonesia = Gemini TTS. Kunci dibaca dari Voice Lab, jangan disalin ke sini. Kredit VOICEVOX wajib tetap tampil di tab Suara.
 

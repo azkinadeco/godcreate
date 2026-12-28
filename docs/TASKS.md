@@ -32,6 +32,12 @@ Format laporan: tulis di bawah tugas: apa yang diubah, hasil tes, nilai checklis
 - [ ] **T9 Latar & pencahayaan.** 4 suasana. Gambar latar ada di `character/aset character utama/maps`.
 - [ ] **T10 Performa.** Ukur di Safari/Chrome Mac ini. Target 30 fps diam, 24 fps saat menggeser slider.
 
+## Baju pas badan + karakter pria (29 Des 2026)
+- [x] `tools/rapat_outfit.py` (tahap baru setelah `fit_outfits.py`): baju dirapatkan ke badan (dulu melayang 20-45 mm, sekarang sekitar 7-15 mm). Per item: tabel `ATUR`/`BAGIAN`; lapisan yang tertutup dibuang lewat `BUANG`; sepatu bersol datar lewat `TILT`. Jalankan `python3 tools/rapat_outfit.py <id item>` untuk satu item saja.
+- [x] Karakter pria: `tools/blender/pria_baca.py` -> `tools/pria.py kepala` -> `wrap_faces.py` -> `tools/pria.py`. Morph `male_body`, 2 wajah, 2 rambut, 3 bentuk tubuh, 9 item. Schema: `sex`, `PRIA`, `sexState`, `priaState`.
+- [x] Tes: `smoke.mjs` (semua grup + grup baru `pria`), `interact.mjs`, `hp.mjs`, `ekspor.mjs` LULUS. `node tests/baju.mjs` = lembar tiap baju di beberapa badan. Jangan jalankan tes selagi `pack_textures.py` menulis: kulit terlihat "terbakar".
+- Belum beres: kaus tanpa lengan dipakai wanita tanpa celana masih ada bintik hitam di tepi bawah; ada serpihan kecil hitam di dagu Pria B; tali sepatu ranger agak berantakan; `set_freya` + sayap + halo 120.738 segitiga (batas 120 ribu). Belum dicoba di HP asli. Lisensi aset pria belum diketahui.
+
 ## Perbaikan HP (29 Des 2026)
 - Diubah: tata letak HP miring (karakter kiri, menu kanan), `ResizeObserver` di `stage.js` (tidak penyet lagi), sasaran sentuh lebih besar, tombol kamera satu kolom, nada suara tetap jalan tanpa AudioWorklet, tombol `.blend` disembunyikan selain di localhost.
 - Hasil tes: `node tests/hp.mjs` (8 ukuran layar, ketuk menu), `interact.mjs`, `smoke.mjs ui` LULUS. Screenshot dicek.

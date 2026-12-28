@@ -3,9 +3,9 @@ Setiap mesh membawa atribut _vid = indeks vertex asli, supaya runtime bisa mener
 import bpy, bmesh, json, os, struct, numpy as np
 from mathutils import Vector, kdtree
 P=os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../..'))+'/'; OUT=P+'public/assets/'
-Z0=np.load(P+'work/build.npz'); Z1=np.load(P+'work/faces.npz')
+Z0=np.load(P+'work/build.npz'); Z1=dict(np.load(P+'work/faces.npz')); Z1.update(np.load(P+'work/pria.npz'))
 class _Z:
-    files=Z0.files+Z1.files
+    files=Z0.files+list(Z1)
     def __getitem__(s,k): return Z0[k] if k in Z0.files else Z1[k]
 Z=_Z(); B='CC_Base_Body'
 bpy.ops.wm.open_mainfile(filepath=P+'work/wild.blend',load_ui=False)
@@ -42,6 +42,10 @@ def under(name,cuts,color):
     bmesh.ops.delete(bm,geom=[v for v in bm.verts if sum(w for g,w in v[dl].items() if g in armg)>.55 or v.co.z>1.6 or v.co.z<.6],context='VERTS')
     for c,n in cuts: bmesh.ops.bisect_plane(bm,geom=bm.verts[:]+bm.edges[:]+bm.faces[:],plane_co=c,plane_no=n,clear_outer=True)
     bmesh.ops.remove_doubles(bm,verts=bm.verts[:],dist=.0003); bm.normal_update()
+    for _ in range(14):  # tepi ketiak hasil potongan bobot lengan bergerigi: haluskan sepanjang tepinya
+        nb={v:[e.other_vert(v).co.copy() for e in v.link_edges if e.is_boundary] for v in bm.verts if v.is_boundary}
+        for v,c in nb.items():
+            if len(c)==2: v.co=v.co*.5+(c[0]+c[1])*.25
     inner=[v for v in bm.verts if not v.is_boundary]
     for _ in range(6): bmesh.ops.smooth_vert(bm,verts=inner,factor=.5,use_axis_x=True,use_axis_y=True,use_axis_z=True)
     bm.normal_update()
@@ -127,9 +131,9 @@ for k in [k for k in Z.files if k.startswith('hair|')]:
         r=kd.find_n(v.co,10); w=np.array([1/(x[2]+.006)**2 for x in r]); ii.append([x[1] for x in r]); ww.append(w/w.sum())
     follow['hair_'+i]=(np.array(ii),np.array(ww)); rig(o); vid(o); exp('item_hair_'+i,[o]); print('UNDER rambut',i,len(o.data.polygons))
 # ---------- outfit hasil tools/fit_outfits.py (jangan kembali ke cara nearest-point: mesh robek)
-ZO=np.load(P+'work/outfits_fit.npz'); OM=json.load(open(P+'work/outfits_fit.json')); FIT={}; FMETA={}
+ZO=dict(np.load(P+'work/outfits_rapat.npz')); OM=json.load(open(P+'work/outfits_fit.json')); ZO.update(np.load(P+'work/outfits_pria.npz')); OM['items'].update(json.load(open(P+'work/outfits_pria.json'))['items']); FIT={}; FMETA={}
 for it,mt in OM['items'].items():
-    objs=[]; tot=sum(len(ZO[p['name']+'|tri']) for p in mt['parts']); lim=16000 if it in('set_button','set_puff','set_cycling','set_elegan','set_uniform') else 27000 if it.startswith('set_') else 5000 if it[:4] in('legs','hat_','acc_') else 9000
+    objs=[]; tot=sum(len(ZO[p['name']+'|tri']) for p in mt['parts']); lim=16000 if it in('set_button','set_puff','set_cycling','set_elegan','set_uniform') else 25000 if it=='set_freya' else 27000 if it.startswith('set_') else 18000 if it in('shoes_ranger','shoes_sneaker','shoes_rainy','shoes_jinx') else 5000 if it[:4] in('legs','hat_','acc_') else 9000
     for p in mt['parts']:
         n=p['name']; nm=n.replace('-','_'); t=ZO[n+'|tri']; mi_=ZO[n+'|mi']; me=bpy.data.meshes.new(nm); me.from_pydata(ZO[n+'|co'].tolist(),[],t.tolist())
         uv=me.uv_layers.new(name='UV'); uv.data.foreach_set('uv',ZO[n+'|uv'].reshape(-1,2).ravel())
@@ -139,11 +143,14 @@ for it,mt in OM['items'].items():
         for v,(bi,bw_) in enumerate(zip(ZO[n+'|bi'].tolist(),ZO[n+'|bw'].tolist())):
             for x,y in zip(bi,bw_):
                 if y>.004: gs[x].add([v],y,'REPLACE')
-        if tot>lim: m=o.modifiers.new('d','DECIMATE'); m.ratio=lim/tot; m.use_symmetry=False; sel(o); bpy.ops.object.modifier_apply(modifier='d')
+        pas=n+'|fi' in ZO  # item pria: peta ikut-kulit sudah dihitung di tools/pria.py, jangan diubah
+        if tot>lim and not pas: m=o.modifiers.new('d','DECIMATE'); m.ratio=lim/tot; m.use_symmetry=False; sel(o); bpy.ops.object.modifier_apply(modifier='d')
         ii=[];ww=[]
-        for v in o.data.vertices: r=kd.find_n(v.co,40)[::4]; w=np.array([1/(x[2]+.006)**2 for x in r]); ii.append([x[1] for x in r]); ww.append(w/w.sum())
+        if pas: ii,ww=ZO[n+'|fi'],ZO[n+'|fw']
+        else:
+         for v in o.data.vertices: r=kd.find_n(v.co,40)[::4]; w=np.array([1/(x[2]+.006)**2 for x in r]); ii.append([x[1] for x in r]); ww.append(w/w.sum())
         follow[nm]=(np.array(ii),np.array(ww)); rig(o); vid(o); objs.append(o)
-    exp('item_'+it,objs); FMETA[it]=dict(foot=mt['foot']); print('OUTFIT',it,sum(len(o.data.polygons) for o in objs))
+    exp('item_'+it,objs); FMETA[it]=dict(foot=float(ZO['foot|'+it]) if 'foot|'+it in ZO else mt['foot']); print('OUTFIT',it,sum(len(o.data.polygons) for o in objs))
 json.dump(FIT,open(P+'work/fit_tex.json','w'))
 # ---------- morphs.bin (sparse, int16)
 buf=bytearray(); J={'fit':{k:{c:'fit_'+v[c][:-4] for c in('color','normal') if c in v}|{'alpha':'alpha' in v or bool(v.get('alpha_in_color')),'rgb':v.get('rgb',[.8,.8,.8])} for k,v in FIT.items()},'fitMeta':FMETA,'keys':{},'follow':{},'items':ITEMS,'materials':{k.replace(':','_'):v for k,v in used.items()}}

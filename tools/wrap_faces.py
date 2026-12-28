@@ -20,7 +20,9 @@ eL=LM['eye'];eR=eL*[-1,1,1];mid=(eL+eR)/2;ipd=2*eL[0]; bn=normals(base,tri); mi=
 face=(base[:,2]>LM['chin'][2]-.012)&(base[:,2]<eL[2]+.07)&(base[:,1]<eL[1]+.055)&(np.abs(base[:,0])<.068)
 inner=smooth(((base[:,1]>eL[1]+.004)&(np.abs(base[:,0])<.03)&(base[:,2]<eL[2]-.03)&(bn[:,1]>.1)).astype(float),2)  # rongga mulut
 SRC='sigma tachy seori ayane rainy asiany asianf fox freya fat'.split() # warrior gagal cocok (sisa 26 mm)
-HAIR='sigma tachy seori ayane rainy asiany freya'.split(); out={}
+HAIR='sigma tachy seori ayane rainy asiany freya pria1 pria2'.split(); out={}; import sys; kep={}
+SRC+=['pria1','pria2']  # dari tools/pria.py kepala
+if sys.argv[1:]: out=dict(np.load('work/faces.npz')); SRC=sys.argv[1:]
 for i in SRC:
     d=np.load(f'work/src_{i}.npz'); K={k[:-3] for k in d.files if k.endswith('|co')}
     ek=[k for k in K if k in('eyes','l_eyes','r_eyes')]; E=np.vstack([d[k+'|co'] for k in ek]).astype(float); lk=[k for k in K if 'lash' in k][0]; la=d[lk+'|co'].astype(float)
@@ -50,11 +52,16 @@ for i in SRC:
     dl=.5*(dl+dl[mi]*[-1,1,1]); dl=smooth(dl,3)*np.clip(reg*1.4+lid,0,1); md=np.linalg.norm(dl,axis=1)
     res=np.linalg.norm(cKDTree(Q).query(base[fi]+dl[fi])[0][:,None],axis=1); print(f'{i:8s} skala {sr:.2f} maks {1e3*md.max():.1f}mm rata2 wajah {1e3*md[fi].mean():.1f}mm sisa {1e3*np.median(res):.2f}mm')
     out[f'cus|head_{i}|CC_Base_Body']=dl.astype('f4'); e_=np.where(eye[:,:1]>=0,sh[np.argmax((base*[1,0,0]).sum(1)*0+(np.linalg.norm(base-eL,axis=1)<.03))],sh[np.argmax(np.linalg.norm(base-eR,axis=1)<.03)]); out[f'cus|head_{i}|CC_Base_Eye']=e_.astype('f4')
+    if i=='pria1':
+        for k in('topi','masker'): kep['pria1|'+k]=G(d[k+'|co'].astype(float)); kep['pria1tri|'+k]=d[k+'|tri']; kep['pria1uv|'+k]=d[k+'|uv']
+        np.savez('work/pria_kepala.npz',**kep)
     for k in K:
         if i in HAIR and k.startswith('hair'):
             h=G(d[k+'|co'].astype(float)); q,ii=cKDTree(base).query(h,k=40); w=1/(q+.006)**2; w/=w.sum(1)[:,None]; h=h-(dl[ii]*w[:,:,None]).sum(1)
-            bt=cKDTree(base)
+            bt=cKDTree(base); tr_=d[k+'|tri'].astype('i4'); uv_=d[k+'|uv']; mi_=d[k+'|mi']
+            if i=='pria2':  # mata/alis yang menyatu di mesh wajah bukan rambut
+                m_=h[tr_].mean(1); q,ii=bt.query(m_); hh=((m_-base[ii])*bn[ii]).sum(1); ax=np.abs(m_[:,0]); ok=~((np.abs(hh)<.006)&(m_[:,1]<eL[1]+.03)&((np.abs(ax-eL[0])<.031)&(np.abs(m_[:,2]-eL[2]-.006)<.026)|(ax<.028)&(m_[:,2]<eL[2]+.03))); tr_=tr_[ok]; uv_=uv_.reshape(-1,3,2)[ok].reshape(-1,2); mi_=mi_[ok]
             for _ in range(4):  # rambut tidak boleh masuk kepala/bahu
                 q,ii=bt.query(h,k=4); w=1/(q+.002); w/=w.sum(1)[:,None]; nn=(bn[ii]*w[:,:,None]).sum(1); hh=((h-(base[ii]*w[:,:,None]).sum(1))*nn).sum(1); h=h+nn*np.where((hh<.002)&(q[:,0]<.035),.002-hh,0)[:,None]
-            out['hair|'+i]=h.astype('f4'); out['hairtri|'+i]=d[k+'|tri'].astype('i4'); out['hairuv|'+i]=d[k+'|uv']; out['hairmi|'+i]=d[k+'|mi']; print('   rambut',len(h),'z',h[:,2].min().round(2),h[:,2].max().round(2),'x',np.abs(h[:,0]).max().round(2))
+            out['hair|'+i]=h.astype('f4'); out['hairtri|'+i]=tr_; out['hairuv|'+i]=uv_; out['hairmi|'+i]=mi_; print('   rambut',len(h),'z',h[:,2].min().round(2),h[:,2].max().round(2),'x',np.abs(h[:,0]).max().round(2))
 np.savez('work/faces.npz',**out)

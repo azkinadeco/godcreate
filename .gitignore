@@ -4,3 +4,4 @@ work
 tests/shots
 .DS_Store
 backup
+__pycache__

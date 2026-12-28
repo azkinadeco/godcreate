@@ -1,7 +1,7 @@
 import {Store} from './core/store.js'
 import {Character} from './core/character.js'
 import {pending} from './core/materials.js'
-import {sanitize} from './core/schema.js'
+import {sanitize,PRIA,priaState} from './core/schema.js'
 import {Stage} from './stage.js'
 import {buildUI} from './ui/panel.js'
 import {exportGLB} from './export.js'
@@ -12,7 +12,7 @@ async function boot(){const store=new Store(),stage=new Stage($('#view'));if(tes
  const voice=new VoiceEngine();ch.voice=voice
  if(test)store.s=sanitize({});await ch.apply(store.s);await Promise.all(pending)
  let dirty=false,busy=false;store.on(()=>dirty=true)
- const onAction=(id,s)=>{const m=id.match(/^voice([123])$/);if(m){const idx=+m[1];voice.play(s.voice,idx,{pitch:s.voicePitch,speed:s.voiceSpeed,lang:s.voiceLang}).catch(e=>{console.error(e);toast('Suara gagal diputar.')});toast(subtitle(s.voice,s.voiceLang,idx))}}
+ const onAction=(id,s)=>{if(PRIA[id]){store.replace(priaState(id,s));return}const m=id.match(/^voice([123])$/);if(m){const idx=+m[1];voice.play(s.voice,idx,{pitch:s.voicePitch,speed:s.voiceSpeed,lang:s.voiceLang}).catch(e=>{console.error(e);toast('Suara gagal diputar.')});toast(subtitle(s.voice,s.voiceLang,idx))}}
  const ui=buildUI(store,{onTab:t=>{if(!stage.moved)stage.focus(t.cam,ch)},stage,focus:m=>{stage.moved=false;stage.focus(m,ch)},onExport:pose=>exportGLB(ch,stage,{pose}),onShot:()=>stage.shot(),onAction,toast});ui.open('face');stage.focus('body',ch,true);if(!test)stage.focus('face',ch)
  const flush=async()=>{if(!dirty||busy)return;dirty=false;busy=true;try{await ch.apply(store.s)}catch(e){console.error(e);toast('Item gagal dimuat. Coba pilih lagi.')}busy=false}
  $('#view').addEventListener('pointermove',e=>{if(stage.dragging||e.pointerType==='touch')return;const r=e.target.getBoundingClientRect();ch.look.set((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2)})

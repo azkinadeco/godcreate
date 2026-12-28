@@ -24,7 +24,7 @@ def one(f):
     im.save('public/assets/tex/'+re.sub(r'[^A-Za-z0-9_]','_',n)+'.webp',quality=90 if ch=='color' else 88,method=4,exact=True)
 def hair():
     import json,numpy as np
-    H={'sigma':[('hair_basecolor','hair_alpha')],'tachy':[('hair_opacity_basecolor',None)],'seori':[('hair_basecolor',None)],'ayane':[('hair_basecolor_opacity',None)],'rainy':[('hair_basecolor','hair_alpha')],'asiany':[('hair_basecolor','hair_Opacity')],'freya':[('Hair_09F39A_Base','Hair-Alpha'),('Cap_09F39A_Base','Cap-Alpha')]}; J={}
+    H={'pria1':[('hair_color',None)],'pria2':[('hair_color',None)],'sigma':[('hair_basecolor','hair_alpha')],'tachy':[('hair_opacity_basecolor',None)],'seori':[('hair_basecolor',None)],'ayane':[('hair_basecolor_opacity',None)],'rainy':[('hair_basecolor','hair_alpha')],'asiany':[('hair_basecolor','hair_Opacity')],'freya':[('Hair_09F39A_Base','Hair-Alpha'),('Cap_09F39A_Base','Cap-Alpha')]}; J={}
     for i,l in H.items():
         J[i]=[]
         for q,(c,a) in enumerate(l):

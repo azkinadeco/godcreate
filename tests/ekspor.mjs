@@ -1,6 +1,6 @@
 // node tests/ekspor.mjs : ekspor GLB T-pose dari game + kamera + .blend, hasil di work/ekspor
 import {chromium} from 'playwright';import {createServer} from 'vite';import fs from 'fs'
-fs.mkdirSync('work/ekspor',{recursive:true});const srv=await createServer({server:{port:0},logLevel:'error'});await srv.listen();const url=srv.resolvedUrls.local[0],b=await chromium.launch({args:['--use-angle=metal','--enable-gpu','--ignore-gpu-blocklist']}),p=await b.newPage({viewport:{width:1100,height:720}}),errs=[];p.on('pageerror',e=>errs.push(e.stack));p.on('console',m=>m.type()==='error'&&errs.push(m.text().slice(0,500)))
+fs.mkdirSync('work/ekspor',{recursive:true});const srv=await createServer({server:{port:0},logLevel:'error'});await srv.listen();const url=srv.resolvedUrls.local[0],b=await chromium.launch({channel:'chromium',args:['--use-angle=gl','--enable-gpu','--ignore-gpu-blocklist']}),p=await b.newPage({viewport:{width:1100,height:720}}),errs=[];p.on('pageerror',e=>errs.push(e.stack));p.on('console',m=>m.type()==='error'&&errs.push(m.text().slice(0,500)))
 const gambar=on=>p.evaluate(on=>{const r=__game.stage.r;r._asli||=r.render;r.render=on?r._asli:function(...a){if(r.getRenderTarget())r._asli.apply(r,a)}},on) // browser uji menggambar lewat CPU: matikan saat menguji logika kamera
 const ok=(n,v,x='')=>{console.log(v?'ok   ':'GAGAL',n,x);if(!v)errs.push(n)}
 await p.goto(url);await p.waitForSelector('body[data-ready]',{timeout:60000})

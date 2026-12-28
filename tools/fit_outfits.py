@@ -130,7 +130,8 @@ for i,px in J.items():
             for g in G:
                 k,p,t,L=g; fn=np.cross(p[t[:,1]]-p[t[:,0]],p[t[:,2]]-p[t[:,0]]); fn/=np.maximum(1e-12,np.linalg.norm(fn,axis=1))[:,None]; c=p[t].mean(1); r_=bn[bt.query(c)[1]].copy()
                 if item in ROK: lo=c[:,2]<BJ['hi'][2]+.08; v=c[lo]*[1,1,0]-[0,BJ['hi'][1],0]; r_[lo]=v/np.maximum(1e-6,np.linalg.norm(v,axis=1))[:,None]
-                KEEP[k]=ok=(fn*r_).sum(1)>-.12; print('   lapis luar',item,round(ok.mean(),2)); use=np.unique(t[ok]); mp=np.full(len(p),-1); mp[use]=np.arange(len(use)); g[1]=p[use]; g[2]=mp[t[ok]]; g[3]=lap(g[2],len(use))
+                KEEP[k]=ok=((fn*r_).sum(1)>-.12)|((c[:,2]>1.45)&(np.abs(c[:,0])<.10)); # kerah dua lapis dibiarkan utuh, normal kulit di leher tidak bisa dipakai memilih
+                print('   lapis luar',item,round(ok.mean(),2)); use=np.unique(t[ok]); mp=np.full(len(p),-1); mp[use]=np.arange(len(use)); g[1]=p[use]; g[2]=mp[t[ok]]; g[3]=lap(g[2],len(use))
         for g in G:
             k,p,t,L=g
             if item=='shoes_sneaker':  # sisi kiri sumbernya terpelintir: pakai yang kanan, dicerminkan
