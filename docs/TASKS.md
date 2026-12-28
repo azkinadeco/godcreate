@@ -32,5 +32,10 @@ Format laporan: tulis di bawah tugas: apa yang diubah, hasil tes, nilai checklis
 - [ ] **T9 Latar & pencahayaan.** 4 suasana. Gambar latar ada di `character/aset character utama/maps`.
 - [ ] **T10 Performa.** Ukur di Safari/Chrome Mac ini. Target 30 fps diam, 24 fps saat menggeser slider.
 
+## Perbaikan HP (29 Des 2026)
+- Diubah: tata letak HP miring (karakter kiri, menu kanan), `ResizeObserver` di `stage.js` (tidak penyet lagi), sasaran sentuh lebih besar, tombol kamera satu kolom, nada suara tetap jalan tanpa AudioWorklet, tombol `.blend` disembunyikan selain di localhost.
+- Hasil tes: `node tests/hp.mjs` (8 ukuran layar, ketuk menu), `interact.mjs`, `smoke.mjs ui` LULUS. Screenshot dicek.
+- Belum beres: baru diuji dengan emulasi Chromium, belum di HP asli (terutama Safari iPhone).
+
 ## Bug yang diketahui
 Lihat `docs/KNOWN_ISSUES.md`.

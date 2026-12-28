@@ -2,6 +2,21 @@
 import {VOICES} from './lines.js'
 export const subtitle=(v,lang,i)=>(lang==='ja'?VOICES[v]?.ja:VOICES[v]?.lines)?.[i-1]||''
 
+// Algoritma yang sama dengan pitch-worklet.js, dijalankan sekaligus pada seluruh klip
+function shiftPitch(ctx, buf, semi) {
+  if (Math.abs(semi) < 0.02) return buf;
+  const inp = buf.getChannelData(0), res = ctx.createBuffer(1, inp.length, buf.sampleRate), out = res.getChannelData(0);
+  const G = 1536, step = (1 - Math.pow(2, semi / 12)) / G;
+  for (let i = 0, ph = 0; i < inp.length; i++, ph = (ph + step + 1) % 1) {
+    for (let k = 0; k < 2; k++) {
+      const p = (ph + k * 0.5) % 1, pos = i - 64 - p * G, j = Math.floor(pos), f = pos - j;
+      const a = inp[j] || 0, b = inp[j + 1] || 0;
+      out[i] += (a + f * (b - a)) * (0.5 - 0.5 * Math.cos(2 * Math.PI * p));
+    }
+  }
+  return res;
+}
+
 export class VoiceEngine {
   constructor() {
     this.ctx = null;
@@ -61,14 +76,15 @@ export class VoiceEngine {
     const buf = await this.loadClip(voiceId, lineIdx, lang);
     const ctx = await this.ensureCtx();
     const src = ctx.createBufferSource();
-    src.buffer = buf;
+    // AudioWorklet hanya ada di localhost/HTTPS. Di HP lewat alamat LAN, nada dihitung dulu di sini.
+    const comp = pitch - 12 * Math.log2(Math.max(0.5, speed));
+    src.buffer = this.workletOk ? buf : shiftPitch(ctx, buf, comp);
     src.playbackRate.value = speed;
 
     let shifter = null;
     if (this.workletOk) {
       shifter = new AudioWorkletNode(ctx, 'pitch-shift');
       // Kompensasi pergeseran nada akibat playbackRate agar pitch & tempo benar-benar terpisah
-      const comp = pitch - 12 * Math.log2(Math.max(0.5, speed));
       shifter.parameters.get('semitones').setValueAtTime(comp, ctx.currentTime);
       src.connect(shifter).connect(this.analyser);
     } else {
