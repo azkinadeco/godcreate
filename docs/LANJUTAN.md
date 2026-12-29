@@ -19,9 +19,9 @@ Browser tes menggambar lewat CPU (beberapa detik per gambar). Itu bukan FPS asli
 ## Aset yang sengaja tidak dipakai
 - Rusak saat dipasang: flat CWO, stoking Rosemary, kemeja Rosemary, bolero + celana Sketch, sweater + tank Asian Female, gaun Ghost Girl, jeans + sepatu Nami.
 - Baju menyatu dengan badan: Mai, Chill Girl, Gothic, Fenwillow, Woman, Bunny Dark.
-- Isi file menunjukkan hasil ambil dari game lain: Girl-02, Shirley. Proporsi anak: plana, lowpoly, chibi. Tidak terbaca: mielsie, leoverse.
+- Girl-02, Shirley, Seolhwa (ekstrak game): hanya rambutnya dipakai, lisensi diurus user. Proporsi anak: plana, lowpoly, chibi. Tidak terbaca: mielsie, leoverse.
 
-- Dari `3d/outfit`: format Marvelous/Style3D/ZBrush (`.zprj .zpac .sproj .ZTL`) tidak bisa dibuka, perlu diekspor ke OBJ/FBX. Rusak saat dipasang: hoodie, bodysuit, seragam, jaket crop, bandeau, set elegan. Tidak dipakai: Granado Espada (ekstrak game), Princess (proporsi anak), bunga Pomiya (lisensi melarang dibagikan, repo publik), Heel Base (satu sisi, tanpa tekstur).
+- Dari `3d/outfit`: format Marvelous/Style3D/ZBrush (`.zprj .zpac .ZTL`) tidak bisa dibuka (`.sproj` sudah bisa), perlu diekspor ke OBJ/FBX. Rusak saat dipasang: hoodie, bodysuit, seragam, jaket crop, bandeau, set elegan. Tidak dipakai: Princess (proporsi anak), bunga Pomiya (lisensi melarang dibagikan, repo publik), Heel Base (satu sisi, tanpa tekstur).
 
 ## Belum beres
 1. Semua ras memakai tubuh dasar perempuan yang sama; ogre/dwarf belum punya tubuh sendiri.

@@ -175,6 +175,11 @@ for new,k in ren.items():
     if q not in Di.files: print('LEWAT',k); continue
     d=np.einsum('nij,nj->ni',Rb,Di[q].astype(float)); d=(d[idx]*w_[:,:,None]).sum(1); d=smooth(d,10)
     d=.5*(d+d[mi]*[-1,1,1]); custom[new]={B:d*(1 if new=='neck' else bm)}
+# ---------- dada: kelancipan & naik-turun (tidak ada di Diana). Puncak dibaca dari tubuh dasar
+dz=np.where((np.abs(base[:,0])<.15)&(base[:,2]>1.20)&(base[:,2]<1.42))[0]; pk=base[dz[base[dz,1].argmin()]]*1.; pk[0]=abs(pk[0]); depan=(1-ss(base[:,1:2],pk[1]+.075,pk[1]+.135))
+def dada(sig,geser=(0,0,0)): return sum(np.exp(-((((base-(pk+geser)*[q,1,1])/sig)**2).sum(1)/2)) for q in(1,-1))[:,None]*depan
+d=-.030*Y*dada((.026,.060,.026))+.012*Y*dada((.055,.08,.055)); d=smooth(d,3); custom['bust_point']={B:.5*(d+d[mi]*[-1,1,1])*bm}
+d=(.040*Z-.004*Y)*np.minimum(1,dada((.052,.10,.050),(0,0,-.012))); d=smooth(d,10); custom['bust_lift']={B:.5*(d+d[mi]*[-1,1,1])*bm}
 # ---------- bentuk tubuh awal dari karakter lain
 d=(warp[idx]*w_[:,:,None]).sum(1)-wb; d=np.clip(smooth(d,12),-.03,.03); d=.5*(d+d[mi]*[-1,1,1]); custom['body_diana']={B:d*bm}
 # ---------- PAKAIAN & RAMBUT: ikut kulit

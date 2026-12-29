@@ -3,7 +3,7 @@ Setiap mesh membawa atribut _vid = indeks vertex asli, supaya runtime bisa mener
 import bpy, bmesh, json, os, struct, numpy as np
 from mathutils import Vector, kdtree
 P=os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../..'))+'/'; OUT=P+'public/assets/'
-Z0=np.load(P+'work/build.npz'); Z1=dict(np.load(P+'work/faces.npz')); Z1.update(np.load(P+'work/pria.npz'))
+Z0=np.load(P+'work/build.npz'); Z1=dict(np.load(P+'work/faces.npz')); Z1.update(np.load(P+'work/pria.npz')); Z1.update(np.load(P+'work/rambut2.npz'))
 class _Z:
     files=Z0.files+list(Z1)
     def __getitem__(s,k): return Z0[k] if k in Z0.files else Z1[k]
@@ -133,7 +133,7 @@ for k in [k for k in Z.files if k.startswith('hair|')]:
 # ---------- outfit hasil tools/fit_outfits.py (jangan kembali ke cara nearest-point: mesh robek)
 ZO=dict(np.load(P+'work/outfits_rapat.npz')); OM=json.load(open(P+'work/outfits_fit.json')); ZO.update(np.load(P+'work/outfits_pria.npz')); OM['items'].update(json.load(open(P+'work/outfits_pria.json'))['items']); FIT={}; FMETA={}
 for it,mt in OM['items'].items():
-    objs=[]; tot=sum(len(ZO[p['name']+'|tri']) for p in mt['parts']); lim=16000 if it in('set_button','set_puff','set_cycling','set_elegan','set_uniform') else 25000 if it=='set_freya' else 27000 if it.startswith('set_') else 18000 if it in('shoes_ranger','shoes_sneaker','shoes_rainy','shoes_jinx') else 5000 if it[:4] in('legs','hat_','acc_') else 9000
+    objs=[]; tot=sum(len(ZO[p['name']+'|tri']) for p in mt['parts']); lim=6000 if it[:3] in('bh_','cd_') else 9000 if it=='bottom_lipit' else 16000 if it in('set_renang','set_pesta','set_button','set_puff','set_cycling','set_elegan','set_uniform') else 25000 if it=='set_freya' else 27000 if it.startswith('set_') else 18000 if it in('shoes_ranger','shoes_sneaker','shoes_rainy','shoes_jinx') else 5000 if it[:4] in('legs','hat_','acc_') else 9000
     for p in mt['parts']:
         n=p['name']; nm=n.replace('-','_'); t=ZO[n+'|tri']; mi_=ZO[n+'|mi']; me=bpy.data.meshes.new(nm); me.from_pydata(ZO[n+'|co'].tolist(),[],t.tolist())
         uv=me.uv_layers.new(name='UV'); uv.data.foreach_set('uv',ZO[n+'|uv'].reshape(-1,2).ravel())

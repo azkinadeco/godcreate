@@ -2,7 +2,7 @@
 Jalankan: Blender -b --factory-startup --disable-autoexec -P extract_source.py -- grace|wild|diana"""
 import bpy, sys, os, json, numpy as np
 R='/Users/apple/Documents/character/3d/'
-SRC={'grace':R+'new 3D/new blendeer/Fbx/Grace.fbx','wild':R+'new 3D/wild/Wild Wink Blender.Fbx','diana':R+'blender/Diana.blend'}
+SRC={'grace':R+'new 3D/new blendeer/Fbx/Grace.fbx','wild':R+'new 3D/wild/Wild Wink Blender.Fbx','diana':R+'blender/Diana.blend','rh10':os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../work/rh/10/RH010.Fbx'),'rh13':os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../work/rh/13/RH013.Fbx')}
 W=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../work/')
 who=sys.argv[-1]
 # Hanya bentuk tubuh umum. Morph anatomi eksplisit sengaja tidak diekstrak.

@@ -32,6 +32,16 @@ Format laporan: tulis di bawah tugas: apa yang diubah, hasil tes, nilai checklis
 - [ ] **T9 Latar & pencahayaan.** 4 suasana. Gambar latar ada di `character/aset character utama/maps`.
 - [ ] **T10 Performa.** Ukur di Safari/Chrome Mac ini. Target 30 fps diam, 24 fps saat menggeser slider.
 
+## Rambut, outfit tambahan, slider dada (30 Des 2026)
+- [x] 19 rambut baru: `tools/rambut_baca.sh 1|2` (baca sumber) -> `tools/tambah_rambut.py` (cocokkan ke kepala, jarangkan helai) -> `assemble.py` -> `pack_textures.py`.
+- [x] Outfit baru: turtleneck, 2 tank top, gaun halter, rok lipit, hotpants, stoking hitam, boots punk, baju renang, dalaman polos. RH010/RH013 lewat `tools/outfit_rh.py`; berkas Style3D `.sproj` lewat `tools/sproj_{baca.py,draco.cjs,rakit.py}`.
+- [x] Slider `bust_point` (kelancipan) dan `bust_lift` (turun/naik) di `build_morphs.py`.
+- [x] Dasar satu potong ikut dipotong/dilapis (`applyMask`) sehingga menyatu dengan outfit. Slot baru `bh` dan `cd` ada di bawah outfit; tanpa itu dasar polos selalu tampil.
+- Tes: `smoke.mjs` semua grup (baru: `rambut2`, `dada`, `satu`), `interact`, `hp`, `ekspor`, `build` LULUS; 66 outfit dilihat di badan dasar dan besar.
+- Tidak dibuat: mode kulit polos tanpa dalaman, bra/celana renda, bodysuit renda, celana berjepit stoking (aturan 7).
+- Rusak saat dipasang, dikeluarkan: crop top Sigma, rok Tasha, celana + jaket Sporty, leotard Angel.
+- Belum beres: rambut panjang (Anime panjang, Anime berponi rata, Helai basah) menembus baju tebal di punggung; tepi celana dasar terlihat di bawah hotpants; tepi bawah Tank top panjang berlubang kecil di badan besar; baju renang dan dalaman polos (`bh_polos`, `cd_*`) belum dicek di semua bentuk badan; bintik kecil di dagu Pria B; `morphs.bin` naik 24 -> 37 MB (muat pertama lebih lama); belum dicoba di HP asli.
+
 ## Baju pas badan + karakter pria (29 Des 2026)
 - [x] `tools/rapat_outfit.py` (tahap baru setelah `fit_outfits.py`): baju dirapatkan ke badan (dulu melayang 20-45 mm, sekarang sekitar 7-15 mm). Per item: tabel `ATUR`/`BAGIAN`; lapisan yang tertutup dibuang lewat `BUANG`; sepatu bersol datar lewat `TILT`. Jalankan `python3 tools/rapat_outfit.py <id item>` untuk satu item saja.
 - [x] Karakter pria: `tools/blender/pria_baca.py` -> `tools/pria.py kepala` -> `wrap_faces.py` -> `tools/pria.py`. Morph `male_body`, 2 wajah, 2 rambut, 3 bentuk tubuh, 9 item. Schema: `sex`, `PRIA`, `sexState`, `priaState`.

@@ -25,6 +25,21 @@ def one(f):
 def hair():
     import json,numpy as np
     H={'pria1':[('hair_color',None)],'pria2':[('hair_color',None)],'sigma':[('hair_basecolor','hair_alpha')],'tachy':[('hair_opacity_basecolor',None)],'seori':[('hair_basecolor',None)],'ayane':[('hair_basecolor_opacity',None)],'rainy':[('hair_basecolor','hair_alpha')],'asiany':[('hair_basecolor','hair_Opacity')],'freya':[('Hair_09F39A_Base','Hair-Alpha'),('Cap_09F39A_Base','Cap-Alpha')]}; J={}
+    # rambut tambahan (tools/tambah_rambut.py): <id>__q<n>__{color,alpha}.bin
+    AMBIL={'shirley':[2]}; POLOS=('ghost','sketch','twintail')
+    for i in [k[5:] for k in np.load('work/rambut2.npz').files if k.startswith('hair|')]:
+        J[i]=[]
+        for q,b in enumerate(AMBIL.get(i) or range(len(json.load(open(f'work/rb_{i}.json'))))):
+            f=f'work/hairtex/{i}__q{b}__color.bin'
+            if i in POLOS or not os.path.exists(f): r=Image.new('RGB',(64,64),(168,168,168)); al=Image.new('L',(64,64),255)
+            else:
+                im=Image.open(f); s=(min(1024,im.width),min(1024,im.height)); r=im.convert('RGB').resize(s,Image.LANCZOS); g=f.replace('color','alpha'); al=Image.new('L',s,255)
+                for x in([Image.open(g)] if os.path.exists(g) else [])+[im]:
+                    a=x.split()[-1] if x.mode in('RGBA','LA') else None
+                    if a is not None and np.asarray(a.resize((64,64))).min()<200: al=a.resize(s,Image.LANCZOS); break
+                    if x is not im and np.asarray(x.convert('L')).std()>25: al=x.convert('L').resize(s,Image.LANCZOS); break
+            x=np.asarray(r,float)/255; w=np.asarray(al,float)/255; lin=np.where(x<.04045,x/12.92,((x+.055)/1.055)**2.4)@[.3,.5,.2]; J[i].append(round(float((lin*w).sum()/max(1,w.sum())),4))
+            r.putalpha(al); r.save(f'public/assets/tex/hair_{i}_{q}.webp',quality=86,method=4,exact=True); print('RAMBUT+',i,q,'lum',J[i][-1],'alpha',w.mean().round(2))
     for i,l in H.items():
         J[i]=[]
         for q,(c,a) in enumerate(l):
