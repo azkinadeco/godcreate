@@ -16,7 +16,16 @@ def fit(a,b,w):
     w=w/w.sum(); ca,cb=w@a,w@b; H=((a-ca)*w[:,None]).T@(b-cb); U,S,V=np.linalg.svd(H); D=np.diag([1,1,np.sign(np.linalg.det(V.T@U.T))]); R=V.T@D@U.T; s=(S*np.diag(D)).sum()/(w@((a-ca)**2).sum(1)); return s,R,cb-s*R@ca
 def tengkorak(K,S,top=None):
     t=K[:,2].max() if top is None else top; s=K[(K[:,2]<t-.04*S)&(K[:,2]>t-.06*S)&(np.abs(K[:,0]-np.median(K[K[:,2]>t-.05*S][:,0]))<.13*S)]; return np.array([(s[:,0].min()+s[:,0].max())/2,s[:,1].min(),t]),np.ptp(s[:,0])
-o0,w0=tengkorak(base,1.75); out=dict(np.load('work/rambut2.npz')) if sys.argv[1:] and os.path.exists('work/rambut2.npz') else {}; fi=np.where((base[:,2]>LM['chin'][2]-.01)&(bn[:,1]*0+1>0))[0]
+o0,w0=tengkorak(base,1.75); out=dict(np.load('work/rambut2.npz')) if sys.argv[1:] and os.path.exists('work/rambut2.npz') else {}; 
+# permukaan depan/belakang badan per (x,z), untuk menggeser helai panjang keluar dari badan sumber yang lebih tipis
+CE=.006; _q=np.array([(a,b,1-a-b) for a in(0,.25,.5,.75,1) for b in(0,.25,.5,.75,1) if a+b<=1]); _p=(_q@base[tri]).reshape(-1,3); _k=np.floor(_p[:,[0,2]]/CE).astype(int); _u,_i=np.unique(_k,axis=0,return_inverse=True); _i=_i.ravel(); YB=np.full(len(_u),-9.); np.maximum.at(YB,_i,_p[:,1]); YF=np.full(len(_u),9.); np.minimum.at(YF,_i,_p[:,1]); GT=cKDTree((_u+.5)*CE)
+def keluar(h,t,belakang=False):
+    _,wl=np.unique(h.round(5),axis=0,return_inverse=True); wl=wl.ravel(); asli=h; h=np.stack([np.bincount(wl,h[:,a])/np.bincount(wl) for a in range(3)],1); t=wl[t]; n=len(h); A=coo_matrix((np.ones(6*len(t)),(np.r_[t[:,0],t[:,1],t[:,2],t[:,1],t[:,2],t[:,0]],np.r_[t[:,1],t[:,2],t[:,0],t[:,0],t[:,1],t[:,2]])),(n,n)).tocsr(); A.data[:]=1; dg=np.maximum(1,np.asarray(A.sum(1)).ravel()); _,l=connected_components(A,directed=False)
+    dq,ii=GT.query(h[:,[0,2]],k=4); yb=YB[ii].mean(1); yf=YF[ii].mean(1); mid=(yb+yf)/2; low=(h[:,2]<1.5)&(dq[:,0]<.012); nl=np.maximum(1,np.bincount(l,low)); side=np.bincount(l,np.where(low,h[:,1]-mid,0))/nl; lo=np.full(l.max()+1,9.); np.minimum.at(lo,l,np.where(low,h[:,1]-mid,9)); hi=np.full(l.max()+1,-9.); np.maximum.at(hi,l,np.where(low,h[:,1]-mid,-9)); campur=(hi-lo)[l]>.16
+    sg=np.where(np.where(campur,h[:,1]-mid,side[l])>=0,1,-1)*(0 if belakang else 1)+(1 if belakang else 0); need=np.where(sg>0,yb+.012-h[:,1],h[:,1]-yf+.012); v=np.where(low,np.clip(need,0,.16),0)*np.clip((1.5-h[:,2])/.05,0,1); v0=v.copy()
+    for _ in range(12): v=np.maximum(v*.92,A@v/dg)
+    h=asli.copy(); h[:,1]+=(sg*v)[wl]; return h,(v0>.02).sum()
+fi=np.where((base[:,2]>LM['chin'][2]-.01)&(bn[:,1]*0+1>0))[0]
 for i in sys.argv[1:] or MATA+CCT+list(KEP)+['seolhwa','shirley']:
     d=np.load(f'work/rb_{i}.npz'); h=d['h|co'].astype(float); t=d['h|tri']; uv=d['h|uv'].reshape(-1,3,2); mi=d['h|mi'].copy(); K=d['k|co'].astype(float) if 'k|co' in d.files else None; ket=''
     if i=='ghost': h=h*[-1,-1,1]; K=K*[-1,-1,1]  # sumber menghadap ke belakang
@@ -40,11 +49,14 @@ for i in sys.argv[1:] or MATA+CCT+list(KEP)+['seolhwa','shirley']:
         s=w0/w1; G=lambda p:(p-o1)*s+o0; ket=f'skala {s:.3f} lebar {w1:.3f}'
     h=G(h)
     # helai = potongan mesh tersambung; terlalu banyak -> jarangkan acak
-    use=np.unique(t); mp=np.full(len(h),-1); mp[use]=np.arange(len(use)); h=h[use]; t=mp[t]; _,wl=np.unique(h.round(5),axis=0,return_inverse=True); wl=wl.ravel(); g=np.stack([np.bincount(wl,h[:,a])/np.bincount(wl) for a in range(3)],1); h=g; t=wl[t]; ok=(t[:,0]!=t[:,1])&(t[:,1]!=t[:,2])&(t[:,0]!=t[:,2]); t,uv,mi=t[ok],uv[ok],mi[ok]; k,l=connected_components(coo_matrix((np.ones(2*len(t)),(np.r_[t[:,0],t[:,1]],np.r_[t[:,1],t[:,2]])),(len(h),)*2),directed=False); n0=len(t)
+    use=np.unique(t); mp=np.full(len(h),-1); mp[use]=np.arange(len(use)); h=h[use]; t=mp[t]; n0=len(t)
+    if n0>MAKS: _,wl=np.unique(h.round(5),axis=0,return_inverse=True); wl=wl.ravel(); g=np.stack([np.bincount(wl,h[:,a])/np.bincount(wl) for a in range(3)],1); h=g; t=wl[t]; ok=(t[:,0]!=t[:,1])&(t[:,1]!=t[:,2])&(t[:,0]!=t[:,2]); t,uv,mi=t[ok],uv[ok],mi[ok]  # hanya mesh berat; mesh dua sisi rusak bila titiknya digabung
+    k,l=connected_components(coo_matrix((np.ones(2*len(t)),(np.r_[t[:,0],t[:,1]],np.r_[t[:,1],t[:,2]])),(len(h),)*2),directed=False)
     if len(t)>MAKS and k>200:
         cnt=np.bincount(l[t[:,0]],minlength=k); r=np.random.default_rng(3).permutation(k); keep=np.zeros(k,bool); keep[r[np.cumsum(cnt[r])<MAKS]]=True; 
         ok=keep[l[t[:,0]]]; t,uv,mi=t[ok],uv[ok],mi[ok]; use=np.unique(t); mp=np.full(len(h),-1); mp[use]=np.arange(len(use)); h=h[use]; t=mp[t]; ket+=f' helai {k}->{keep.sum()}'
     for _ in range(4):
         q,ii=bt.query(h,k=4); w=1/(q+.002); w/=w.sum(1)[:,None]; nn=(bn[ii]*w[:,:,None]).sum(1); hh=((h-(base[ii]*w[:,:,None]).sum(1))*nn).sum(1); h=h+nn*np.where((hh<.003)&(q[:,0]<.035),.003-hh,0)[:,None]
+    h,ng=keluar(h,t,i=='catgirl'); ket+=f' digeser {ng}'
     out['hair|'+i]=h.astype('f4'); out['hairtri|'+i]=t.astype('i4'); out['hairuv|'+i]=uv.reshape(-1,2); out['hairmi|'+i]=mi; print(f'{i:9s} tri {n0}->{len(t)} bahan {mi.max()+1} z {h[:,2].min():.2f}..{h[:,2].max():.2f} x {np.abs(h[:,0]).max():.2f} y {h[:,1].min():.2f}..{h[:,1].max():.2f}',ket)
 np.savez('work/rambut2.npz',**out)

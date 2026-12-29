@@ -7,7 +7,7 @@ from rapat_outfit import base,tri,normals,edges,adj,W
 from scipy.sparse import diags
 wi=json.load(open('work/wild.json'))['CC_Base_Body']; vg=wi['vg']; bw=W['CC_Base_Body|w']; bn=normals(base,tri); bt=cKDTree(base)
 # item -> (sumber, objek, indeks bahan / None)
-IT={'top_strap':('rh10','noodle_strap_top',0),'bh_polos':('rh10','noodle_strap_top',1),'cd_polos':('rh10','underwear_bottoms',None),'bottom_lipit':('rh10','skirt',None),'shoes_punk':('rh10','punk_strap_boots',None),'bottom_lowrise':('rh13','low_rise_denim_shorts',None),'cd_dua':('rh13','underwear_bottoms',None),'top_tali':('rh13','spaghetti_strap_top',None)}
+IT={'top_strap':('rh10','noodle_strap_top',0),'bh_polos':('rh10','noodle_strap_top',1),'cd_polos':('rh10','underwear_bottoms',None),'bottom_lipit':('rh10','skirt',None),'shoes_punk':('rh10','punk_strap_boots',None),'bottom_lowrise':('rh13','low_rise_denim_shorts',None),'top_tali':('rh13','spaghetti_strap_top',None)}
 WARNA={'bottom_lipit':[.16,.18,.26]}
 T10={'top_strap':'Strap_top','bh_polos':'Bra','cd_polos':'Underwear_Bottoms','shoes_punk':'Punk_Strap_Boots'}  # tekstur RH010 ada di dalam unitypackage, bukan di fbx
 def fit(a,b,w):

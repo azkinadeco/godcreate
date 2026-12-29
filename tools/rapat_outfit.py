@@ -10,7 +10,7 @@ from scipy.sparse.linalg import cg
 os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..'))
 KETAT,KAUS,LONGGAR=(.10,6,0),(.22,45,0),(.42,45,0)
 AWAL=(.25,20,0)
-ATUR={**{k:KETAT for k in('bh_polos','cd_polos','cd_dua','legs_tasha','top_strap','top_tali','bottom_lowrise','legs_sheer','legs_lace','legs_casual','legs_kimono','legs_stripe','legs_blue','bottom_rainy','bottom_ranger','bottom_skinny','top_corset','set_cycling','bottom_hot')},
+ATUR={**{k:KETAT for k in('bh_polos','cd_polos','legs_tasha','top_strap','top_tali','bottom_lowrise','legs_sheer','legs_lace','legs_casual','legs_kimono','legs_stripe','legs_blue','bottom_rainy','bottom_ranger','bottom_skinny','top_corset','set_cycling','bottom_hot')},
  **{k:KAUS for k in('top_tasha','top_tee','top_raglan','top_long','top_shirt','top_ranger','bottom_dungaree','bottom_jeanshorts','set_bunny')},**{k:LONGGAR for k in('top_stripe','top_rainy','top_sweater')},
  'set_renang':(.12,24,0),'set_pesta':(.16,30,.97),'bottom_lipit':(.12,20,.97),
  'top_bra':(.12,34,0),'top_sport':(.10,24,0),'top_tachy':(.25,20,0),'bottom_mini':(.12,20,.93),'bottom_blueskirt':(.12,20,.93),'bottom_drape':(.22,20,.90),'bottom_maxi':(.15,20,.95),'set_freya':(.12,12,0),'set_button':(.18,30,.97),'set_puff':(.22,30,0),'set_sweater':(.35,45,0),

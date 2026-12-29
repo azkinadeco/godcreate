@@ -1,11 +1,13 @@
 // Morph CPU: jumlah slider bebas tanpa membebani GPU. Delta sparse int16 -> posisi akhir + normal dihitung ulang.
 export class MorphData{
- constructor(json,buf){this.j=json;this.buf=buf}
- static async load(base){const[j,b]=await Promise.all([fetch(base+'morphs.json').then(r=>r.json()),fetch(base+'morphs.bin').then(r=>r.arrayBuffer())]);return new MorphData(j,b)}
+ constructor(json,buf,base){this.j=json;this.buf=buf;this.base=base;this.ikut={}}
+ static async load(base){const[j,b]=await Promise.all([fetch(base+'morphs.json').then(r=>r.json()),fetch(base+'morphs.bin').then(r=>r.arrayBuffer())]);return new MorphData(j,b,base)}
+ // data ikut-badan milik item dimuat saat item itu dipakai
+ async siapkan(names){await Promise.all(names.filter(n=>this.j.follow[n]?.sendiri&&!this.ikut[n]).map(async n=>{const r=await fetch(this.base+'ikut/'+n+'.bin');if(!r.ok)throw Error('Data '+n+' gagal dimuat');this.ikut[n]=await r.arrayBuffer()}))}
  accumulate(mesh,weights,out){out.fill(0);for(const k in weights){const w=weights[k];if(Math.abs(w)<1e-4)continue;const e=this.j.keys[k]?.[mesh];if(!e)continue
   const I=new Uint16Array(this.buf,e.idx,e.n),D=new Int16Array(this.buf,e.d,e.n*3),s=e.s*w
   for(let a=0,b=0;a<e.n;a++,b+=3){const q=I[a]*3;out[q]+=D[b]*s;out[q+1]+=D[b+1]*s;out[q+2]+=D[b+2]*s}}return out}
- follow(name){const f=this.j.follow[name];return f&&{n:f.n,k:f.k,idx:new Uint16Array(this.buf,f.idx,f.n*f.k),w:new Uint16Array(this.buf,f.w,f.n*f.k)}}
+ follow(name){const f=this.j.follow[name],B=f?.sendiri?this.ikut[name]:this.buf;return f&&{n:f.n,k:f.k,idx:new Uint16Array(B,f.idx,f.n*f.k),w:new Uint16Array(B,f.w,f.n*f.k)}}
 }
 // Satu mesh asli bisa terpecah jadi beberapa primitive glTF; _vid menyatukannya kembali.
 export class MorphTarget{

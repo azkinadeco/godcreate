@@ -40,7 +40,8 @@ Format laporan: tulis di bawah tugas: apa yang diubah, hasil tes, nilai checklis
 - Tes: `smoke.mjs` semua grup (baru: `rambut2`, `dada`, `satu`), `interact`, `hp`, `ekspor`, `build` LULUS; 66 outfit dilihat di badan dasar dan besar.
 - Tidak dibuat: mode kulit polos tanpa dalaman, bra/celana renda, bodysuit renda, celana berjepit stoking (aturan 7).
 - Rusak saat dipasang, dikeluarkan: crop top Sigma, rok Tasha, celana + jaket Sporty, leotard Angel.
-- Belum beres: rambut panjang (Anime panjang, Anime berponi rata, Helai basah) menembus baju tebal di punggung; tepi celana dasar terlihat di bawah hotpants; tepi bawah Tank top panjang berlubang kecil di badan besar; baju renang dan dalaman polos (`bh_polos`, `cd_*`) belum dicek di semua bentuk badan; bintik kecil di dagu Pria B; `morphs.bin` naik 24 -> 37 MB (muat pertama lebih lama); belum dicoba di HP asli.
+- [x] Lanjutan: `morphs.bin` 37 -> 1,6 MB; data ikut-badan tiap item kini di `public/assets/ikut/` dan dimuat saat dipakai (`tools/pisah_ikut.py`, jalan setelah `assemble.py` DAN `pack_textures.py` aman). Helai panjang digeser keluar badan (`keluar` di `tambah_rambut.py`). Tank top tidak berlubang lagi. Baju renang tanpa celana dasar. `cd_dua` dihapus (kembar dengan `cd_polos`).
+- Belum beres: kepang belakang "Anime berponi rata" masih menembus sweater tebal; celana dasar terlihat di pinggang/tepi hotpants (memotongnya malah bergerigi) dan bercak kecil di hotpants jeans pada badan besar; bintik kecil di dagu Pria B; belum dicoba di HP asli.
 
 ## Baju pas badan + karakter pria (29 Des 2026)
 - [x] `tools/rapat_outfit.py` (tahap baru setelah `fit_outfits.py`): baju dirapatkan ke badan (dulu melayang 20-45 mm, sekarang sekitar 7-15 mm). Per item: tabel `ATUR`/`BAGIAN`; lapisan yang tertutup dibuang lewat `BUANG`; sepatu bersol datar lewat `TILT`. Jalankan `python3 tools/rapat_outfit.py <id item>` untuk satu item saja.
